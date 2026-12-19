@@ -1,0 +1,23 @@
+# Showroom deploy values: the meter in front of one MaaS backend, monitor mode.
+# METER_BACKEND_URL / METER_BACKEND_API_KEY arrive from provisioning into the
+# Secret meter-backends (Module 1, step 1); this file names env vars only.
+
+backendSecret: meter-backends
+
+meter:
+  mode: monitor
+  warnAtRemaining: 1.0
+  config: |
+    mode: monitor
+    warn_at_remaining: 1.0
+    models:
+      qwen25-3b-maas:
+        prompt_per_1k: 0.0002
+        completion_per_1k: 0.0006
+      qwen3-14b-maas:
+        prompt_per_1k: 0.001
+        completion_per_1k: 0.003
+      granite-3.2-8b-tools:
+        prompt_per_1k: 0.0005
+        completion_per_1k: 0.0015
+    budgets: []

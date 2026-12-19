@@ -1,0 +1,43 @@
+= Know What Every Request Costs
+
+Welcome to the token cost accounting hands-on lab.
+
+One meter in front of your models that prices every request as it happens,
+tells each caller what they've spent, and — when you mean it — refuses the
+request that crosses the budget.
+
+== What you will learn
+
+* Deploy a metering proxy in front of any OpenAI-compatible endpoint
+* Read per-caller, per-model spend from one accumulated source
+* The honesty rules that make accounting trustworthy: unknown models are
+  unmetered and visible, never guessed; credentials are hashed, never
+  stored; budget checks run before the spend
+* Guard a budget in anger, and monitor it in peace
+
+== Prerequisites
+
+* A provisioned Red Hat OpenShift cluster (via demo.redhat.com)
+* A web browser
+* Terminal access (provided in the right panel)
+
+== Time estimate
+
+This lab takes approximately 30–45 minutes to complete.
+
+== How it works
+
+```
+caller ──POST /v1/chat/completions──▶ meter ──▶ your model backend
+                                         │
+                                         ├─ prices the response's usage object
+                                         ├─ appends a per-request ledger entry
+                                         ├─ answers spend: /spend/{caller}, /metrics
+                                         └─ guard mode: 429 when the budget is gone
+```
+
+This lab is the showroom form of the
+https://github.com/jkershawrh/token-cost-accounting-quickstart[token cost
+accounting quickstart], whose claims are backed by a recorded evidence
+trail — including the two it deliberately marks *unverified* (invoice
+accuracy, own overhead).

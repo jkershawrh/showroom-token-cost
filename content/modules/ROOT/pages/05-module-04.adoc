@@ -1,0 +1,43 @@
+= Module 4: Guard a budget
+
+In this module you set a budget and watch the guard enforce it.
+
+== Step 1: Declare a budget
+
+Edit the `budgets` list in the meter's ConfigMap (from `pricing.yaml`):
+
+[source,bash,role="execute",subs="attributes+"]
+----
+oc set env deploy/token-cost-meter METER_CONFIG=/etc/token-cost/pricing.yaml
+oc get configmap token-cost-config -o yaml | head -20
+----
+
+Add an entry: `budgets: [{caller: big-spender, budget: 0.10}]` and set
+`mode: guard`, then roll the deployment.
+
+== Step 2: Spend up to the line
+
+Send requests as `big-spender` and watch `X-Meter-Remaining` shrink:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+for i in $(seq 1 5); do
+  curl -s -D- -o /dev/null http://token-cost-meter.{project_name}.svc:8080/v1/chat/completions \
+    -H 'X-Meter-Caller: big-spender' -H 'Content-Type: application/json' \
+    -d '{"model":"<your-model>","max_tokens":64,
+         "messages":[{"role":"user","content":"Tell me a story about token budgets."}]}' \
+    | grep -i x-meter-remaining
+done
+----
+
+== Step 3: Cross the line
+
+Keep going until the meter answers `429 budget exhausted` — and note that
+monitor mode (the default) would have sent `X-Spend-Warning` instead and
+let every request through. Refusing is a choice you make in config.
+
+== Key takeaway
+
+*A budget is only real if something refuses.* The same arithmetic that
+reports spend enforces it; monitor mode is for watching, guard mode is
+for meaning it.

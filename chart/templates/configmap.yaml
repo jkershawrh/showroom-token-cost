@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: token-cost-meter-config
+data:
+  routes.yaml: |
+{{ .Values.router.config | indent 4 }}

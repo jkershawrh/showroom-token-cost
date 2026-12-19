@@ -1,0 +1,40 @@
+= Module 5: Wire it to your stack and read the limits
+
+In this module you connect the meter to a real caller and finish with the
+honest boundary of what these numbers mean.
+
+== Step 1: Point an existing client at the meter
+
+The meter speaks the same OpenAI-compatible protocol as your backend, so
+adopting it is a base-URL change:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+export PRAXIS_BASE_URL=http://token-cost-meter.{project_name}.svc:8080
+export PRAXIS_MODEL=<your-model>
+# your existing client now meters every request it makes
+----
+
+== Step 2: Export the ledger for analysis
+
+Set `METER_LEDGER` to a writable path and every request appends one JSONL
+line: caller, model, tokens, cost, unmetered flag. It is the durable
+artifact — process state is a cache, the ledger is the record.
+
+== Step 3: Read what this lab does not claim
+
+Open the quickstart's
+https://github.com/jkershawrh/token-cost-accounting-quickstart/blob/main/tests/claim_registry.yaml[claim registry].
+Two claims are deliberately *unverified*:
+
+* the prices matching any real invoice — the arithmetic is exact, the rates
+  are declared, not sourced;
+* the meter's own overhead — a sibling proxy measured ~13–40 ms median on a
+  live cluster, but this component needs its own baseline.
+
+== Key takeaway
+
+*Cost data you can argue with is cost data you can act on.* Every number
+the meter shows traces to a `usage` object your backend reported and a
+rate you declared — and the two things it cannot yet prove are written
+down as unverified rather than implied.

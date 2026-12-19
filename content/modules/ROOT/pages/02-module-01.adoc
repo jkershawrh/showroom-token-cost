@@ -1,0 +1,38 @@
+= Module 1: Deploy the meter
+
+In this module you deploy the meter in front of a model backend. The
+backend's credential arrives from a Secret; prices live in one YAML file.
+
+== Step 1: Create the project and Secret
+
+[source,bash,role="execute",subs="attributes+"]
+----
+oc new-project {project_name}
+read -rs KEY && oc create secret generic meter-backends \
+  --from-literal=METER_BACKEND_API_KEY="$KEY" && unset KEY
+oc set env secret/meter-backends METER_BACKEND_URL="$MAAS_API_URL"
+----
+
+== Step 2: Deploy with Helm
+
+[source,bash,role="execute",subs="attributes+"]
+----
+helm upgrade --install token-cost ./chart -f showroom-values.yaml
+oc rollout status deploy/token-cost-meter
+----
+
+== Step 3: Verify liveness
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://token-cost-meter.{project_name}.svc:8080/healthz | jq .
+----
+
+`status: ok` means the process loaded its rate table. Accounting is proven
+in the next module, not here.
+
+== Key takeaway
+
+*Accounting is a property of the seam.* The meter prices what flows through
+it from one declared rate table — the prices are yours, the arithmetic is
+the meter's.

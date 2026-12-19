@@ -1,0 +1,36 @@
+= Conclusion
+
+You deployed a meter and made cost a first-class observable. What you proved:
+
+. *One source for every number* — metering headers, `/spend`, `/metrics`,
+  and the JSONL ledger all read the same accumulation of the `usage`
+  objects your backend reported.
+. *The honesty rules hold under failure* — an unknown model is counted,
+  priced at zero, and flagged `unmetered: true`, never guessed; garbage
+  responses degrade visibly; credentials are hashed before keying.
+. *A budget is only real if something refuses* — guard mode turns the same
+  arithmetic into a 429 at exactly the line; monitor mode watches instead.
+
+== What this does not claim
+
+* The prices are declared, not sourced: verify the rate table against a
+  real invoice before quoting spend as fact.
+* The meter's own overhead is unverified; a sibling proxy measured
+  ~13–40 ms median on a live cluster, this component needs its own baseline.
+* This is not a billing system: process-local state, a ledger file, and no
+  invoice generation.
+
+== Where the evidence lives
+
+* https://github.com/jkershawrh/token-cost-accounting-quickstart[The quickstart]
+  — source, tests, claim registry, benchmark rubric.
+* The metering pattern was first built and live-validated inside the
+  https://github.com/jkershawrh/semantic-routing-quickstart[semantic-routing
+  quickstart] on a real cluster.
+
+== Next steps
+
+* Point a real client at the meter — it's a base-URL change.
+* Set budgets for your noisiest callers and switch to guard mode.
+* Feed the ledger to your analytics and answer the question this pattern
+  exists for: *what is each kind of request actually costing you?*

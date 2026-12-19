@@ -1,0 +1,38 @@
+= Module 3: The honesty rules
+
+Three rules make the accounting trustworthy, and each one is a test in the
+source quickstart, not a promise in a README.
+
+== Step 1: An unknown model is unmetered, never guessed
+
+Send a request naming a model your rate table does not list:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s -D- http://token-cost-meter.{project_name}.svc:8080/v1/chat/completions \
+  -H 'X-Meter-Caller: bob' -H 'Content-Type: application/json' \
+  -d '{"model":"mystery-model","max_tokens":16,
+       "messages":[{"role":"user","content":"hello"}]}' | grep -i x-meter
+----
+
+The request is counted, priced at zero, and flagged `unmetered: true` in
+the ledger. An unbillable request is visible, never invisible, and never
+guessed from a default rate.
+
+== Step 2: Credentials are hashed, never stored
+
+The meter keys spend by a SHA-256 prefix of the bearer credential. Search
+the ledger for a credential and you will not find one — that is the point.
+
+== Step 3: The budget check runs before the spend
+
+In guard mode, the request that crosses the budget line is the one refused
+(`429`), not the next one after it. Turn guard mode on in `pricing.yaml`,
+set a small budget for a test caller, and watch the line land exactly where
+the arithmetic says.
+
+== Key takeaway
+
+*Trustworthy accounting is mostly about failure modes*: unknown models,
+garbage responses, exhausted budgets — the rules that hold when things go
+wrong are the ones that make the numbers mean something when they go right.

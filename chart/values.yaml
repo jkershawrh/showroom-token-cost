@@ -1,0 +1,33 @@
+# Showroom deploy values: the meter in front of one MaaS backend, monitor mode.
+# METER_BACKEND_URL / METER_BACKEND_API_KEY arrive from provisioning into the
+# Secret meter-backends (Module 1); this file names env vars only.
+
+replicaCount: 1
+image:
+  repository: token-cost-meter
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+service:
+  port: 8080
+route:
+  enabled: true
+testModelAccess:
+  enabled: true
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: "1", memory: 256Mi}
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  capabilities: {drop: ["ALL"]}
+  seccompProfile: {type: RuntimeDefault}
+backendSecret: meter-backends
+meter:
+  config: |
+    mode: monitor
+    warn_at_remaining: 1.0
+    models:
+      granite-3.2-8b-tools:
+        prompt_per_1k: 0.0005
+        completion_per_1k: 0.0015
+    budgets: []

@@ -1,0 +1,39 @@
+= Module 2: Meter, then read the numbers
+
+In this module you make one request and watch it get priced.
+
+== Step 1: Send a request as a named caller
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s -D- http://token-cost-meter.{project_name}.svc:8080/v1/chat/completions \
+  -H 'X-Meter-Caller: alice' -H 'Content-Type: application/json' \
+  -d '{"model":"<your-model>","max_tokens":32,
+       "messages":[{"role":"user","content":"What is the capital of Portugal?"}]}' | head -15
+----
+
+Note the response headers: `X-Meter-Cost`, `X-Meter-Tokens`, and — if the
+caller has a budget — `X-Meter-Remaining`.
+
+== Step 2: Ask what alice has spent
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://token-cost-meter.{project_name}.svc:8080/spend/alice | jq .
+----
+
+The spend query and the metering headers agree with the ledger by
+construction — all three read the same accumulated state.
+
+== Step 3: Prometheus sees it too
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://token-cost-meter.{project_name}.svc:8080/metrics | grep alice
+----
+
+== Key takeaway
+
+*Every number has one source.* Cost is computed once, from the `usage` the
+backend itself reported, and every view — headers, `/spend`, `/metrics`,
+the JSONL ledger — is the same accumulation.
